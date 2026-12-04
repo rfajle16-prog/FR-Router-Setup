@@ -18,12 +18,15 @@ jobs:
           python3 -c "from PIL import Image, ImageOps; im = ImageOps.exif_transpose(Image.open('assets/FR_Router_Setup.png')).convert('RGBA'); im.thumbnail((512, 512)); bg = Image.new('RGBA', (512, 512), (0, 0, 0, 0)); bg.paste(im, ((512 - im.width) // 2, (512 - im.height) // 2), im); bg.save('assets/FR_Router_Setup.png', 'PNG')"
           file assets/FR_Router_Setup.png
 
-      - name: Build APK with Buildozer
-        id: buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+      - name: Grant full workspace permissions for Docker
+        run: chmod -R a+rwX .
+
+      - name: Build APK using official Kivy Buildozer image
+        run: |
+          docker run --rm \
+            --volume "$PWD":/home/user/hostcwd \
+            ghcr.io/kivy/buildozer:latest \
+            android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
