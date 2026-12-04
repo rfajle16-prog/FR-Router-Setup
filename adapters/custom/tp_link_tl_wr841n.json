@@ -1,0 +1,34 @@
+{
+  "id": "tp_link_tl_wr841n",
+  "class_name": "TpLinkTlWr841nAdapter",
+  "signature": {
+    "brand": "TP-Link",
+    "model_hint": "TL-WR841N",
+    "title": "",
+    "base_url": "http://192.168.1.1/",
+    "login_mode": "user_pass",
+    "auth_type": "cookie_basic_base64",
+    "protocol": "tplink_agile_cgi",
+    "form_action": "",
+    "input_fields": [
+      "userName",
+      "pcPassword"
+    ],
+    "server_header": ""
+  },
+  "features": {
+    "gateway_detect": true,
+    "smart_login": true,
+    "pppoe_setup": true,
+    "dynamic_ip_setup": true,
+    "dual_band_5g": false,
+    "firewall_toggle": true,
+    "remote_management": true,
+    "wan_ping": true,
+    "timezone_dhaka": true,
+    "client_manager": true,
+    "block_unblock": true,
+    "reboot": true,
+    "factory_reset": true
+  }
+}

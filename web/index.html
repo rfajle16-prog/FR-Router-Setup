@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FR Router Setup</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="glass-card header-card">
+      <div class="brand-row">
+        <div class="logo-wrap">
+          <img id="appLogo" src="/assets/FR_Router_Setup.png" alt="FR" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';" />
+          <div id="logoFallback" class="logo-fallback" style="display:none;">FR</div>
+        </div>
+        <div class="brand-info">
+          <h1>FR Router Setup</h1>
+          <div class="status-line">
+            <span id="statusDot" class="dot dot-idle"></span>
+            <span id="statusText">গেটওয়ে স্ক্যান হচ্ছে...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="btnPageRefresh" class="btn btn-glass" disabled>↻ Page Refresh</button>
+        <button id="btnFullReload" class="btn btn-indigo">⚡ Full Reload</button>
+        <button id="btnConnect" class="btn btn-emerald">Scan</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tab-bar">
+      <button class="tab-btn active" data-tab="setup">⚙️ Setup</button>
+      <button class="tab-btn" data-tab="clients">📱 Clients <span id="clientCountBadge" class="badge">0</span></button>
+      <button class="tab-btn" data-tab="system">🔌 System</button>
+      <button class="tab-btn" data-tab="adapter">🧩 Adapter</button>
+    </nav>
+
+    <!-- Tab: Setup -->
+    <main id="tab-setup" class="tab-panel active">
+      <div id="setupDisconnected" class="glass-card empty-card">
+        <div class="empty-icon">📡</div>
+        <h3>রাউটার সংযুক্ত নয়</h3>
+        <p id="disconnectReason">রাউটারের Wi-Fi কানেক্ট করে উপরের <b>Scan</b> বা <b>Full Reload</b> বাটনে চাপ দিন।</p>
+      </div>
+
+      <div id="setupConnected" style="display:none;">
+        <!-- Live Status Card -->
+        <section class="glass-card stat-grid">
+          <div class="stat-item">
+            <span class="stat-label">Router Model</span>
+            <strong id="viewModel">-</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Gateway IP</span>
+            <strong id="viewGw">-</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">WAN Mode</span>
+            <strong id="viewWanMode">-</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Status</span>
+            <strong id="viewWanStatus" class="text-emerald">-</strong>
+          </div>
+        </section>
+
+        <!-- WAN Setup Card -->
+        <section class="glass-card form-card">
+          <div class="card-title">🌐 ১. WAN সেটআপ (Saved View & Live Edit)</div>
+          <div class="mode-switch">
+            <button id="modePPPoE" class="mode-btn active" type="button">PPPoE</button>
+            <button id="modeDynamic" class="mode-btn" type="button">Dynamic IP</button>
+          </div>
+
+          <div id="pppoeFields">
+            <label class="field-label">PPPoE Username</label>
+            <input id="inpPppUser" class="input-box" type="text" placeholder="PPPoE ইউজারনেম" />
+
+            <label class="field-label">PPPoE Password</label>
+            <div class="pw-wrap">
+              <input id="inpPppPass" class="input-box" type="password" placeholder="PPPoE পাসওয়ার্ড" />
+              <button class="eye-btn" type="button" data-target="inpPppPass">👁️</button>
+            </div>
+          </div>
+
+          <div id="dynamicHint" class="info-pill" style="display:none;">
+            Dynamic IP (DHCP) মোড সিলেক্ট করা আছে — শুধু Wi-Fi নাম ও পাসওয়ার্ড দিয়েই সেভ করতে পারবেন।
+          </div>
+        </section>
+
+        <!-- Wi-Fi Setup Card -->
+        <section class="glass-card form-card">
+          <div class="card-title">📶 ২. Wireless (Wi-Fi) সেটিংস</div>
+          <label class="field-label">2.4GHz Wi-Fi Name (SSID)</label>
+          <input id="inpSsid24" class="input-box" type="text" placeholder="2.4G SSID" />
+
+          <label class="field-label">2.4GHz Wi-Fi Password (সর্বনিম্ন ৮ অক্ষর)</label>
+          <div class="pw-wrap">
+            <input id="inpPass24" class="input-box" type="password" placeholder="2.4G পাসওয়ার্ড" />
+            <button class="eye-btn" type="button" data-target="inpPass24">👁️</button>
+          </div>
+
+          <div id="dualBandBox" class="dual-band-box" style="display:none;">
+            <div class="dual-badge">✨ Dual-Band 5G Detected</div>
+            <label class="field-label">5GHz Wi-Fi Name (5G SSID)</label>
+            <input id="inpSsid5" class="input-box" type="text" placeholder="5G SSID" />
+
+            <label class="field-label">5GHz Wi-Fi Password</label>
+            <div class="pw-wrap">
+              <input id="inpPass5" class="input-box" type="password" placeholder="5G পাসওয়ার্ড" />
+              <button class="eye-btn" type="button" data-target="inpPass5">👁️</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Backend Rules Card -->
+        <section class="glass-card form-card">
+          <div class="card-title">🛡️ ৩. অটো ব্যাকএন্ড রুলস</div>
+
+          <label class="switch-row">
+            <div>
+              <div class="sw-title">Firewall Toggle (অন ↔ অফ)</div>
+              <div id="fwNowText" class="sw-sub">বর্তমান অবস্থা: -</div>
+            </div>
+            <input id="chkFw" type="checkbox" class="toggle-switch" checked />
+          </label>
+
+          <label class="switch-row">
+            <div>
+              <div class="sw-title">Remote Management চালু</div>
+              <div id="remNowText" class="sw-sub">বর্তমান অবস্থা: -</div>
+            </div>
+            <input id="chkRemote" type="checkbox" class="toggle-switch" checked />
+          </label>
+
+          <label class="switch-row">
+            <div>
+              <div class="sw-title">WAN Ping Block</div>
+              <div id="pingNowText" class="sw-sub">বর্তমান অবস্থা: -</div>
+            </div>
+            <input id="chkWanPing" type="checkbox" class="toggle-switch" checked />
+          </label>
+
+          <label class="switch-row">
+            <div>
+              <div class="sw-title">Timezone: GMT+6 Dhaka</div>
+              <div id="tzNowText" class="sw-sub">বর্তমান অবস্থা: -</div>
+            </div>
+            <input id="chkTz" type="checkbox" class="toggle-switch" checked />
+          </label>
+        </section>
+
+        <button id="btnSaveSetup" class="btn btn-cta">🚀 Save & Auto-Setup Router</button>
+      </div>
+    </main>
+
+    <!-- Tab: Clients -->
+    <main id="tab-clients" class="tab-panel">
+      <div class="glass-card section-head">
+        <div>
+          <div class="card-title" style="margin:0;">কানেক্টেড ডিভাইস (DHCP)</div>
+          <div class="sw-sub">IP ও MAC ব্যাকএন্ডে সুরক্ষিত রাখা হয়েছে</div>
+        </div>
+        <button id="btnClientsRefresh" class="btn btn-glass btn-sm">↻ Refresh</button>
+      </div>
+      <div id="clientsList" class="stack-list"></div>
+    </main>
+
+    <!-- Tab: System -->
+    <main id="tab-system" class="tab-panel">
+      <div class="glass-card form-card">
+        <div class="card-title">⚡ সিস্টেম অ্যাকশন</div>
+        <p class="sw-sub">সতর্কতা: ভুল চাপে পরিবর্তন এড়াতে প্রতিটি বাটনে কনফার্মেশন চাওয়া হবে।</p>
+        <button id="btnReboot" class="btn btn-amber">🔄 Reboot / Restart Router</button>
+        <button id="btnFactoryReset" class="btn btn-danger">⚠️ Factory Reset Router</button>
+      </div>
+    </main>
+
+    <!-- Tab: Adapter -->
+    <main id="tab-adapter" class="tab-panel">
+      <div class="glass-card form-card">
+        <div class="card-title">🧩 Settings → New Adapter (Auto-Detect)</div>
+        <p class="sw-sub">নতুন রাউটার কানেক্ট করে নিচের বাটনে চাপ দিলে টুলটি প্রোটোকল, লগইন ধরন ও ফিচার স্ক্যান করে নতুন অ্যাডাপ্টার তৈরি করবে।</p>
+        <button id="btnScanAdapter" class="btn btn-indigo">🔍 New Adapter (Auto-Detect)</button>
+        <div id="scanPreview" class="scan-preview" style="display:none;"></div>
+      </div>
+
+      <div class="glass-card form-card">
+        <div class="card-title">📦 ইনস্টল করা অ্যাডাপ্টারসমূহ</div>
+        <ul id="adaptersList" class="adapter-list"></ul>
+      </div>
+    </main>
+  </div>
+
+  <!-- Manual Login Modal -->
+  <div id="loginModal" class="modal-backdrop" style="display:none;">
+    <div class="glass-card modal-card">
+      <h3>🔐 ম্যানুয়াল রাউটার লগইন</h3>
+      <p id="loginModalSub" class="sw-sub">ডিফল্ট পাসওয়ার্ডে কাজ করেনি। অ্যাডমিন তথ্য দিন:</p>
+      <div id="loginUserWrap">
+        <label class="field-label">Username</label>
+        <input id="loginUser" class="input-box" type="text" value="admin" />
+      </div>
+      <label class="field-label">Password</label>
+      <input id="loginPass" class="input-box" type="password" placeholder="রাউটার অ্যাডমিন পাসওয়ার্ড" />
+      <div class="modal-actions">
+        <button id="btnLoginCancel" class="btn btn-glass">Cancel</button>
+        <button id="btnLoginSubmit" class="btn btn-emerald">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop" style="display:none;">
+    <div class="glass-card modal-card">
+      <h3 id="confirmTitle">Confirm</h3>
+      <p id="confirmMsg" class="sw-sub"></p>
+      <div class="modal-actions">
+        <button id="btnConfirmCancel" class="btn btn-glass">Cancel</button>
+        <button id="btnConfirmOk" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

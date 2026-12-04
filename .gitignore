@@ -1,0 +1,6 @@
+.buildozer/
+bin/
+__pycache__/
+*.pyc
+kivy_legacy_ui.py
+run_*.py
